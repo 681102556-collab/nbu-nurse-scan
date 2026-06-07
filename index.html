@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web QR Code Scanner</title>
+    <!-- โหลดไลบรารี Html5-Qrcode ผ่าน CDN -->
+    <script src="https://unpkg.com" type="text/javascript"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        #scanner-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        #reader {
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: #e2e8f0;
+            border-radius: 8px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>ระบบสแกน QR Code ผ่านเว็บ</h2>
+    
+    <div id="scanner-container">
+        <!-- ส่วนแสดงกล้อง -->
+        <div id="reader"></div>
+        <!-- ส่วนแสดงผลลัพธ์ที่สแกนได้ -->
+        <div id="result">ผลการสแกนจะปรากฏที่นี่</div>
+    </div>
+
+    <script>
+        // ฟังก์ชันเมื่อสแกนสำเร็จ
+        function onScanSuccess(decodedText, decodedResult) {
+            // แสดงข้อความที่สแกนได้บนหน้าจอ
+            document.getElementById('result').innerText = "สแกนสำเร็จ: " + decodedText;
+            
+            // ตัวอย่าง: ถ้าเป็นลิงก์ให้เด้งไปที่ URL นั้น (เปิดคอมเมนต์ด้านล่างเพื่อใช้งาน)
+            /*
+            if (decodedText.startsWith("http://") || decodedText.startsWith("https://")) {
+                window.location.href = decodedText;
+            }
+            */
+
+            // หยุดสแกนชั่วคราวหลังจากสแกนติดแล้ว (ป้องกันการสแกนซ้ำซ้อนซ้ำๆ)
+            html5QrcodeScanner.clear();
+        }
+
+        // ฟังก์ชันเมื่อสแกนไม่สำเร็จ (กำลังค้นหา QR Code ในกล้อง)
+        function onScanFailure(error) {
+            // ปล่อยว่างไว้เพื่อไม่ให้ Log เออเร่อแสดงรบกวนผู้ใช้
+        }
+
+        // ตั้งค่าตัวสแกน
+        let html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader", 
+            { 
+                fps: 10, // ความเร็วในการจับภาพ (เฟรมต่อวินาที)
+                qrbox: { width: 250, height: 250 }, // ขนาดกรอบสแกน
+                // บังคับให้เรียกใช้กล้องหลังโดยอัตโนมัติบนมือถือ
+                supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA] 
+            },
+            /* verbose= */ false
+        );
+
+        // เริ่มทำงานระบบสแกน
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    </script>
+</body>
+</html>
+
